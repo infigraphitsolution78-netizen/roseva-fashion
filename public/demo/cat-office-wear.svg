@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4DCE3"/><stop offset="1" stop-color="#B98CA8" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="fig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E2430"/><stop offset="1" stop-color="#3E2430" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="400" cy="880" rx="210" ry="26" fill="#3E2430" opacity=".18"/>
+  <g transform="translate(200,120) scale(1)">
+    <path d="M165 85 L135 120 L95 360 Q200 395 305 360 L265 120 L235 85 Z" fill="url(#fig)"/>
+    <path d="M165 85 Q200 105 235 85 L235 110 Q200 130 165 110 Z" fill="#B98CA8"/>
+    <path d="M120 200 Q200 225 280 200 M105 280 Q200 310 295 280" stroke="#B98CA8" stroke-width="3" fill="none" opacity=".7"/>
+  </g>
+  <text x="400" y="940" font-family="Georgia, serif" font-size="30" fill="#3E2430" text-anchor="middle" letter-spacing="6" opacity=".75">ROSÉVA</text>
+  <text x="400" y="975" font-family="Arial, sans-serif" font-size="15" fill="#3E2430" text-anchor="middle" letter-spacing="4" opacity=".5">OFFICE WEAR</text>
+</svg>

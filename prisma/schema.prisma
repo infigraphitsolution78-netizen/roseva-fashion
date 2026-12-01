@@ -1,0 +1,483 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- AUTH & RBAC ----------
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  label       String
+  permissions Json         @default("[]") // array of permission keys
+  isSystem    Boolean      @default(false)
+  users       AdminUser[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model AdminUser {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  roleId       String
+  role         Role          @relation(fields: [roleId], references: [id])
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  activityLogs ActivityLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+// ---------- CATALOG ----------
+
+model Category {
+  id               String       @id @default(cuid())
+  name             String
+  slug             String       @unique
+  description      String?      @db.Text
+  image            String?
+  mobileImage      String?
+  bannerImage      String?
+  bannerMobile     String?
+  seoTitle         String?
+  seoDescription   String?      @db.Text
+  parentId         String?
+  parent           Category?    @relation("Subcategories", fields: [parentId], references: [id])
+  children         Category[]   @relation("Subcategories")
+  products         Product[]
+  subcategoryProducts Product[] @relation("SubcategoryProducts")
+  sortOrder        Int          @default(0)
+  isActive         Boolean      @default(true)
+  isFeatured       Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([parentId])
+  @@index([isActive, sortOrder])
+}
+
+model Collection {
+  id          String             @id @default(cuid())
+  name        String
+  slug        String             @unique
+  description String?            @db.Text
+  image       String?
+  type        String             @default("manual") // manual | rule
+  rule        Json?              // e.g. { "tag": "...", "priceMax": 499 }
+  isActive    Boolean            @default(true)
+  sortOrder   Int                @default(0)
+  products    CollectionProduct[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+}
+
+model Product {
+  id              String              @id @default(cuid())
+  name            String
+  slug            String              @unique
+  sku             String?             @unique
+  brand           String?
+  shortDescription String?            @db.Text
+  description     String?             @db.Text
+  price           Int                 // selling price in INR (paise-free whole rupees for simplicity)
+  mrp             Int
+  costPrice       Int?
+  categoryId      String?
+  category        Category?           @relation(fields: [categoryId], references: [id])
+  subcategoryId   String?
+  subcategory     Category?           @relation("SubcategoryProducts", fields: [subcategoryId], references: [id])
+  collections     CollectionProduct[]
+  images          ProductImage[]
+  variants        ProductVariant[]
+  // Variant option definitions, e.g. [{name:"Size",values:["S","M"]},{name:"Color",values:["Red"]}]
+  options         Json?
+  colors          Json?               // array of {name, hex, image?}
+  fabric          String?
+  material        String?
+  pattern         String?
+  fit             String?
+  neckType        String?
+  sleeveType      String?
+  occasion        String?
+  washCare        String?
+  modelDetails    String?
+  weight          Float?
+  dimensions      String?
+  hsnCode         String?
+  gstRate         Float?
+  tags            Json?               // string[]
+  // Visibility flags
+  isFeatured      Boolean             @default(false)
+  isTrending      Boolean             @default(false)
+  isBestSeller    Boolean             @default(false)
+  isNewArrival    Boolean             @default(false)
+  isOnSale        Boolean             @default(false)
+  status          String              @default("draft") // draft | published | archived
+  stock           Int                 @default(0) // used when no variants
+  ratingAvg       Float               @default(0)
+  ratingCount     Int                 @default(0)
+  soldCount       Int                 @default(0)
+  seoTitle        String?
+  seoDescription  String?             @db.Text
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  reviews         Review[]
+  orderItems      OrderItem[]
+  wishlists       Wishlist[]
+
+  @@index([status, isFeatured])
+  @@index([categoryId])
+  @@index([price])
+  @@index([createdAt])
+}
+
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url        String
+  alt        String?
+  isPrimary  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  colorName  String?  // optional: which colour variant this image belongs to
+
+  @@index([productId])
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String?
+  color     String?
+  sku       String?  @unique
+  price     Int?     // override price
+  stock     Int      @default(0)
+  isActive  Boolean  @default(true)
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@unique([productId, size, color])
+}
+
+// ---------- CUSTOMERS & ORDERS ----------
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  orders    Order[]
+  addresses Address[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+  @@index([email])
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  fullName   String
+  phone      String
+  email      String?
+  address    String   @db.Text
+  apartment  String?
+  landmark   String?
+  city       String
+  state      String
+  pinCode    String
+  createdAt  DateTime @default(now())
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  customerId      String?
+  customer        Customer?   @relation(fields: [customerId], references: [id])
+  // Guest checkout snapshot
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  address         String      @db.Text
+  apartment       String?
+  landmark        String?
+  city            String
+  state           String
+  pinCode         String
+  status          String      @default("pending") // pending | confirmed | processing | shipped | delivered | cancelled | returned
+  paymentMethod   String      @default("cod") // cod | online
+  paymentStatus   String      @default("pending") // pending | paid | failed | refunded
+  couponCode      String?
+  subtotal        Int
+  discount        Int         @default(0)
+  shippingCharge  Int         @default(0)
+  codCharge       Int         @default(0)
+  total           Int
+  notes           String?     @db.Text
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([status])
+  @@index([customerPhone])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id])
+  name       String   // snapshot
+  sku        String?
+  size        String?
+  color       String?
+  image      String?
+  price      Int      // unit selling price snapshot
+  mrp        Int?
+  quantity   Int
+  total      Int
+
+  @@index([orderId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  guestId   String   // localStorage id for guests
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([guestId, productId])
+  @@index([guestId])
+}
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  type           String    // percent | fixed | free_shipping
+  value          Int       @default(0)
+  minOrderValue  Int       @default(0)
+  maxDiscount    Int?
+  usageLimit     Int?
+  usedCount      Int       @default(0)
+  perUserLimit   Int?
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  isActive       Boolean   @default(true)
+  categoryIds    Json?     // string[]
+  productIds     Json?     // string[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerName String
+  rating      Int
+  title       String?
+  comment     String   @db.Text
+  images      Json?    // string[]
+  isVerifiedPurchase Boolean @default(false)
+  status      String   @default("pending") // pending | approved | rejected | hidden
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([productId, status])
+}
+
+// ---------- CONTENT / CMS ----------
+
+model Banner {
+  id          String   @id @default(cuid())
+  title       String?
+  subtitle    String?
+  image       String?
+  mobileImage String?
+  link        String?
+  linkText    String?
+  position    String   @default("home-hero") // home-hero | category | promotional | ethnic | western
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([position, isActive])
+}
+
+model Page {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  type        String         @default("custom") // custom | system
+  status      String         @default("draft") // draft | published
+  showInFooter Boolean       @default(false)
+  showInHeader Boolean       @default(false)
+  seoTitle    String?
+  seoDescription String?     @db.Text
+  seoImage    String?
+  sections    PageSection[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model PageSection {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String   // hero-slider | image-banner | split | product-grid | product-carousel | category-grid | collection-grid | editorial-banner | image-gallery | video-banner | rich-text | testimonials | trust-features | newsletter | faq | lookbook | html
+  title     String?
+  subtitle  String?
+  content   Json?    // flexible per-type configuration
+  bgColor   String?
+  spacing   String?  // compact | normal | spacious
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, sortOrder])
+}
+
+model NavigationItem {
+  id        String   @id @default(cuid())
+  label     String
+  url       String
+  location  String   @default("header") // header | footer | mobile
+  parentId  String?
+  parent    NavigationItem?  @relation("NavChildren", fields: [parentId], references: [id])
+  children  NavigationItem[] @relation("NavChildren")
+  image     String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([location, isActive])
+}
+
+model MediaAsset {
+  id          String   @id @default(cuid())
+  url         String
+  publicId    String?  // cloudinary public id
+  type        String   @default("image") // image | video
+  name        String?
+  alt         String?
+  folder      String?
+  size        Int?
+  width       Int?
+  height      Int?
+  createdAt   DateTime @default(now())
+
+  @@index([type])
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  excerpt     String?   @db.Text
+  content     String?   @db.Text
+  image       String?
+  author      String?
+  status      String    @default("draft") // draft | published
+  seoTitle    String?
+  seoDescription String? @db.Text
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model SizeGuide {
+  id        String   @id @default(cuid())
+  name      String
+  category  String?
+  // rows: [{size, bust?, waist?, hips?, length?, shoulder?}]
+  rows      Json
+  isDefault Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- ENGAGEMENT ----------
+
+model ContactEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  subject   String?
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ---------- SETTINGS ----------
+
+// Generic grouped key/value store powering WebsiteSettings, ThemeSettings,
+// ShippingSettings, PaymentSettings, SEO defaults etc.
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique // e.g. "theme.primaryColor", "shipping.charge"
+  value     Json
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  isActive  Boolean  @default(true)
+  hits      Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String      @id @default(cuid())
+  adminId    String?
+  admin      AdminUser?  @relation(fields: [adminId], references: [id])
+  action     String
+  entity     String?
+  entityId   String?
+  meta       Json?
+  ip         String?
+  createdAt  DateTime    @default(now())
+
+  @@index([createdAt])
+}

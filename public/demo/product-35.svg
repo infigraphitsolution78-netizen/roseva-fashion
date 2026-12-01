@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4DCE3"/><stop offset="1" stop-color="#C9A96A" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="fig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5C3040"/><stop offset="1" stop-color="#5C3040" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="400" cy="880" rx="210" ry="26" fill="#5C3040" opacity=".18"/>
+  <g transform="translate(200,120) scale(1)">
+    <path d="M180 90 L140 130 L120 320 Q200 350 280 320 L260 130 Z" fill="#C9A96A" opacity=".9"/>
+    <path d="M180 90 Q200 70 220 90 L240 130 L120 130 Z" fill="url(#fig)"/>
+    <path d="M150 130 Q200 150 250 130" stroke="url(#fig)" stroke-width="4" fill="none"/>
+  </g>
+  <text x="400" y="940" font-family="Georgia, serif" font-size="30" fill="#5C3040" text-anchor="middle" letter-spacing="6" opacity=".75">ROSÉVA</text>
+  <text x="400" y="975" font-family="Arial, sans-serif" font-size="15" fill="#5C3040" text-anchor="middle" letter-spacing="4" opacity=".5">STYLE 35</text>
+</svg>
