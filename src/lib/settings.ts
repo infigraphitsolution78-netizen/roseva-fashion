@@ -63,11 +63,30 @@ export async function setSettings(
   }
 }
 
+// Strict variant for cached loaders — throws on DB failure so unstable_cache
+// never stores empty/default fallbacks. getGroup keeps its safe fallback for
+// non-cached callers.
+async function getGroupStrict<T extends Record<string, unknown>>(
+  prefix: string,
+  defaults: T
+): Promise<T> {
+  const rows = await prisma.setting.findMany({
+    where: { key: { startsWith: `${prefix}.` } },
+    select: { key: true, value: true },
+  });
+  const merged: Record<string, unknown> = { ...defaults };
+  for (const r of rows) {
+    const k = r.key.slice(prefix.length + 1);
+    merged[k] = r.value;
+  }
+  return merged as T;
+}
+
 // Convenience loaders used across the storefront.
 // Cached via unstable_cache (tag "settings") and expired by adminRoute
 // mutations through revalidateStorefront().
 const cachedGroupLoader = <T extends Record<string, unknown>>(prefix: string, defaults: T) =>
-  unstable_cache(() => getGroup(prefix, defaults), ["settings", prefix], {
+  unstable_cache(() => getGroupStrict(prefix, defaults), ["settings", prefix], {
     tags: ["settings"],
     revalidate: 300,
   });

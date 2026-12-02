@@ -3,7 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, qs, useToast, Button, Field, Input, Textarea, Select, Checkbox, Spinner } from "./ui";
-import { ImageField } from "./image-field";
+import { ImageField, MultiImageUpload } from "./image-field";
+import {
+  DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical } from "lucide-react";
 
 interface Category { id: string; name: string; slug: string; parentId: string | null }
 interface Collection { id: string; name: string }
@@ -160,25 +167,14 @@ export function ProductForm({ productId }: { productId?: string }) {
       {/* Images */}
       <div className="rounded-xl border border-black/5 bg-white p-5">
         <h3 className="font-heading text-lg text-ink">Images</h3>
-        <p className="mt-1 text-xs text-ink-soft">First image is the primary image. Reorder by editing sort order below.</p>
-        <div className="mt-4 space-y-3">
-          {images.map((im, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-lg border border-black/5 p-3">
-              <span className="w-6 text-xs text-ink-soft">{i + 1}</span>
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-black/[0.03]">
-                <img src={im.url} alt="" className="h-full w-full object-cover" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <Input value={im.url} onChange={(e) => setImages(images.map((x, j) => j === i ? { ...x, url: e.target.value } : x))} className="h-9 text-xs" />
-                <div className="mt-1.5 flex gap-2">
-                  <Input value={im.alt ?? ""} placeholder="Alt text" onChange={(e) => setImages(images.map((x, j) => j === i ? { ...x, alt: e.target.value } : x))} className="h-8 text-xs" />
-                  <Input value={im.colorName ?? ""} placeholder="Color name" onChange={(e) => setImages(images.map((x, j) => j === i ? { ...x, colorName: e.target.value || undefined } : x))} className="h-8 w-32 text-xs" />
-                </div>
-              </div>
-              <button onClick={() => setImages(images.filter((_, j) => j !== i))} className="p-1.5 text-ink-soft hover:text-red-600">✕</button>
-            </div>
-          ))}
-          <ImageField label="Add image URL or upload" value="" onChange={(url) => url && setImages([...images, { url }])} folder="products" />
+        <p className="mt-1 text-xs text-ink-soft">Drag to reorder — the first image is the primary image. Upload up to 8 photos at once.</p>
+        <div className="mt-4">
+          <MultiImageUpload folder="products" max={8}
+            onUploaded={(urls) => setImages((prev) => [...prev, ...urls.map((url) => ({ url }))].slice(0, 12))} />
+        </div>
+        <SortableImages images={images} setImages={setImages} />
+        <div className="mt-3">
+          <ImageField label="Or add a single image" value="" onChange={(url) => url && setImages((prev) => [...prev, { url }].slice(0, 12))} folder="products" />
         </div>
       </div>
 
@@ -247,6 +243,61 @@ export function ProductForm({ productId }: { productId?: string }) {
         <Button variant="outline" onClick={() => router.push("/admin/products")}>Cancel</Button>
         <Button onClick={save} disabled={saving}>{saving ? "Saving…" : productId ? "Save Changes" : "Create Product"}</Button>
       </div>
+    </div>
+  );
+}
+
+function SortableImages({ images, setImages }: { images: ImageRow[]; setImages: (v: ImageRow[]) => void }) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+  const onDragEnd = (e: DragEndEvent) => {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+    const from = Number(active.id); const to = Number(over.id);
+    if (Number.isNaN(from) || Number.isNaN(to)) return;
+    setImages(arrayMove(images, from, to));
+  };
+  const upd = (i: number, patch: Partial<ImageRow>) => setImages(images.map((x, j) => j === i ? { ...x, ...patch } : x));
+  if (!images.length) return <p className="mt-3 text-xs text-ink-soft">No images yet — upload photos above.</p>;
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <SortableContext items={images.map((_, i) => i)} strategy={verticalListSortingStrategy}>
+        <div className="mt-3 space-y-2">
+          {images.map((im, i) => (
+            <SortableImageRow key={i} index={i} im={im} onUpdate={upd} onRemove={(j) => setImages(images.filter((_, k) => k !== j))} />
+          ))}
+        </div>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+function SortableImageRow({ index, im, onUpdate, onRemove }: {
+  index: number; im: ImageRow;
+  onUpdate: (i: number, patch: Partial<ImageRow>) => void;
+  onRemove: (i: number) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: index });
+  return (
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`flex items-center gap-3 rounded-lg border bg-white p-2.5 ${isDragging ? "z-10 border-[#78364D] shadow-lg" : "border-black/5"}`}>
+      <button {...attributes} {...listeners} className="cursor-grab touch-none p-1 text-ink-soft/50 hover:text-ink active:cursor-grabbing" aria-label="Drag to reorder">
+        <GripVertical size={15} />
+      </button>
+      <span className="w-5 text-center text-[10px] font-medium text-ink-soft">{index === 0 ? "★" : index + 1}</span>
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-black/[0.03]">
+        <img src={im.url} alt="" className="h-full w-full object-cover" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <Input value={im.url} onChange={(e) => onUpdate(index, { url: e.target.value })} className="h-8 text-[11px]" />
+        <div className="mt-1 flex gap-2">
+          <Input value={im.alt ?? ""} placeholder="Alt text" onChange={(e) => onUpdate(index, { alt: e.target.value })} className="h-7 text-[11px]" />
+          <Input value={im.colorName ?? ""} placeholder="Color" onChange={(e) => onUpdate(index, { colorName: e.target.value || undefined })} className="h-7 w-28 text-[11px]" />
+        </div>
+      </div>
+      <button onClick={() => onRemove(index)} className="p-1.5 text-ink-soft hover:text-red-600" aria-label="Remove image">✕</button>
     </div>
   );
 }

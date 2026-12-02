@@ -155,27 +155,68 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
 
     case "category-grid": {
       const cats = await categoriesForSection(section.content);
+      const layout = typeof c.layout === "string" ? c.layout : "bento";
+      const showChildren = c.showChildren !== false;
+
+      const tile = (cat: (typeof cats)[number], large = false) => (
+        <Link
+          key={cat.id}
+          href={`/category/${cat.slug}`}
+          className={cn(
+            "group relative overflow-hidden",
+            large ? "sm:col-span-2 sm:row-span-2" : ""
+          )}
+        >
+          {cat.image ? (
+            <Image
+              src={cat.image}
+              alt={cat.name}
+              fill
+              className={cn("object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]", large ? "aspect-[4/5] sm:aspect-auto sm:h-full" : "aspect-[3/4]")}
+              sizes={large ? "(max-width:640px) 100vw, 50vw" : "(max-width:640px) 50vw, 25vw"}
+            />
+          ) : (
+            <div className={cn("flex items-center justify-center bg-gradient-to-br from-secondary/60 to-accent/40", large ? "aspect-[4/5] sm:aspect-auto sm:h-full" : "aspect-[3/4]")}>
+              <span className="px-4 text-center font-heading text-primary">{cat.name}</span>
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/[0.08] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-3 text-white md:p-5">
+            <p className={cn("font-heading font-medium", large ? "text-lg md:text-2xl" : "text-sm md:text-lg")}>{cat.name}</p>
+            {showChildren && cat.children.length > 0 && (
+              <p className={cn("text-white/75", large ? "mt-1 text-[11px] md:text-xs" : "mt-0.5 hidden text-[10px] md:block")}>
+                {cat.children.slice(0, 3).map((ch) => ch.name).join(" · ")}
+              </p>
+            )}
+            <span className={cn("mt-1 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white/90 transition-all duration-300 group-hover:gap-2", large && "md:text-[11px]")}>
+              Shop Now <span aria-hidden>→</span>
+            </span>
+          </div>
+        </Link>
+      );
+
+      if (layout === "grid" || layout === "classic") {
+        return (
+          <SectionShell section={section}>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {cats.map((cat) => tile(cat))}
+            </div>
+          </SectionShell>
+        );
+      }
+
+      // Editorial bento (default): first 2 categories as large tiles, rest small.
+      // Mobile always renders the compact 2-column grid.
+      const [first, second, ...rest] = cats;
       return (
         <SectionShell section={section}>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-            {cats.map((cat) => (
-              <Link key={cat.id} href={`/category/${cat.slug}`} className="group relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]">
-                {cat.image ? (
-                  <Image src={cat.image} alt={cat.name} fill className="object-cover transition duration-700 group-hover:scale-105" sizes="(max-width:640px) 50vw, 25vw" />
-                ) : (
-                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-secondary/50 to-accent/40 font-heading text-primary">{cat.name}</div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 text-white md:p-4">
-                  <p className="font-heading text-base font-medium md:text-lg">{cat.name}</p>
-                  {cat.children.length > 0 && (
-                    <p className="mt-0.5 hidden text-[11px] text-white/80 md:block">
-                      {cat.children.slice(0, 3).map((ch) => ch.name).join(" · ")}
-                    </p>
-                  )}
-                </div>
-              </Link>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+            {first && <div className="col-span-2 row-span-2 sm:col-span-2 sm:row-span-2">{tile(first, true)}</div>}
+            {second && <div className="hidden sm:block sm:col-span-2 sm:row-span-2">{tile(second, true)}</div>}
+            {rest.map((cat) => (
+              <div key={cat.id} className="col-span-1">{tile(cat)}</div>
             ))}
+            {second && <div className="sm:hidden col-span-2">{tile(second)}</div>}
           </div>
         </SectionShell>
       );

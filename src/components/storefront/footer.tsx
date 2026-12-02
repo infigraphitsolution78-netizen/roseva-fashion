@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { loadSite } from "@/lib/settings";
 import { cachedNavItems, cachedPages } from "@/lib/cached";
+import { FooterAccordion, MobileNewsletter, type FooterSection } from "./footer-accordion";
 
 export async function SiteFooter() {
   const [site, allNav, policyPages] = await Promise.all([
@@ -19,9 +20,45 @@ export async function SiteFooter() {
   const shopLinks = footerNav.filter((n) => n.sortOrder < 10);
   const helpLinks = footerNav.filter((n) => n.sortOrder >= 10);
 
+  const mobileSections: FooterSection[] = [
+    { title: "Shop", links: shopLinks.map((l) => ({ label: l.label, url: l.url })) },
+    { title: "Customer Care", links: helpLinks.map((l) => ({ label: l.label, url: l.url })) },
+    { title: "About ROSÉVA", links: [{ label: "Our Story", url: "/about" }, { label: "Lookbook", url: "/lookbook" }, { label: "Blog", url: "/blog" }, { label: "Size Guide", url: "/size-guide" }] },
+    { title: "Policies", links: policyPages.map((p) => ({ label: p.title, url: `/${p.slug}` })) },
+  ];
+
   return (
     <footer className="mt-16 border-t border-black/5 bg-[#2A1B22] text-[#E9D8DC]">
-      <div className="container-x grid gap-10 py-14 md:grid-cols-4">
+      {/* Mobile footer — compact editorial layout */}
+      <div className="md:hidden">
+        <div className="flex flex-col items-center px-6 pb-8 pt-10 text-center">
+          <p className="font-heading text-[26px] font-semibold tracking-[0.2em] text-white">{site.siteName || "ROSÉVA"}</p>
+          <p className="mt-1 text-[11px] italic tracking-wide text-[#C9A0AC]">{site.tagline || "Beautifully You."}</p>
+          <p className="mt-3 max-w-[260px] text-[12px] leading-relaxed text-[#C9A0AC]">
+            Elegant women&rsquo;s fashion designed in India — free shipping over ₹999, easy returns, COD available.
+          </p>
+          <div className="mt-4 flex items-center gap-5 text-[11px] font-medium uppercase tracking-[0.15em]">
+            {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer" className="text-[#C9A0AC] hover:text-white">Instagram</a>}
+            {site.facebook && <a href={site.facebook} target="_blank" rel="noreferrer" className="text-[#C9A0AC] hover:text-white">Facebook</a>}
+            {site.pinterest && <a href={site.pinterest} target="_blank" rel="noreferrer" className="text-[#C9A0AC] hover:text-white">Pinterest</a>}
+          </div>
+        </div>
+        <div className="border-t border-white/10 px-5">
+          <FooterAccordion
+            sections={mobileSections}
+            contact={{ email: site.email, phone: site.phone, address: site.address, whatsapp: site.whatsappNumber }}
+          />
+        </div>
+        <div className="border-t border-white/10">
+          <MobileNewsletter />
+        </div>
+        <div className="border-t border-white/10 px-5 pb-24 pt-4 text-center text-[10.5px] text-[#C9A0AC]/70">
+          {copyright}
+        </div>
+      </div>
+
+      {/* Desktop footer */}
+      <div className="container-x hidden grid-cols-4 gap-10 py-14 md:grid">
         <div>
           <p className="font-heading text-2xl tracking-[0.18em] text-white">{site.siteName || "ROSÉVA"}</p>
           <p className="mt-1 text-xs italic text-[#C9A0AC]">{site.tagline}</p>
@@ -72,7 +109,7 @@ export async function SiteFooter() {
           )}
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-[#C9A0AC]/70">
+      <div className="hidden border-t border-white/10 py-5 text-center text-xs text-[#C9A0AC]/70 md:block">
         {copyright}
       </div>
     </footer>
