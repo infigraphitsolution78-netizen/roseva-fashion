@@ -10,6 +10,7 @@ import {
   HeroSlider, ProductCarousel, NewsletterForm, ContactForm,
   FaqAccordion, SizeGuideTable,
 } from "./client-bits";
+import { CategoryCarousel } from "./category-carousel";
 
 export interface SectionData {
   id: string;
@@ -155,9 +156,26 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
 
     case "category-grid": {
       const cats = await categoriesForSection(section.content);
-      const layout = typeof c.layout === "string" ? c.layout : "bento";
-      const showChildren = c.showChildren !== false;
+      const layout = typeof c.layout === "string" ? c.layout : "carousel";
 
+      // Default: premium circular carousel
+      if (layout !== "grid" && layout !== "bento") {
+        return (
+          <SectionShell section={section} wide>
+            <CategoryCarousel
+              categories={cats.map((cat) => ({ id: cat.id, name: cat.name, slug: cat.slug, image: cat.image }))}
+              circleSize={typeof c.circleSize === "number" ? c.circleSize : 140}
+              mobileSize={typeof c.mobileSize === "number" ? c.mobileSize : 82}
+              gap={typeof c.gap === "number" ? c.gap : 22}
+              autoScroll={c.autoScroll === true}
+              speed={typeof c.speed === "number" ? c.speed : 30}
+            />
+          </SectionShell>
+        );
+      }
+
+      // Legacy tile layouts (content.layout === "grid" | "bento")
+      const showChildren = c.showChildren !== false;
       const tile = (cat: (typeof cats)[number], large = false) => (
         <Link
           key={cat.id}
@@ -195,7 +213,7 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
         </Link>
       );
 
-      if (layout === "grid" || layout === "classic") {
+      if (layout === "grid") {
         return (
           <SectionShell section={section}>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -205,8 +223,7 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
         );
       }
 
-      // Editorial bento (default): first 2 categories as large tiles, rest small.
-      // Mobile always renders the compact 2-column grid.
+      // bento
       const [first, second, ...rest] = cats;
       return (
         <SectionShell section={section}>

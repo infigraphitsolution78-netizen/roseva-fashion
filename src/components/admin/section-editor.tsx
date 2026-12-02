@@ -190,10 +190,28 @@ export function SectionForm({ draft, onChange, onSave }: { draft: SectionItem; o
         </div>
       )}
       {draft.type === "category-grid" && (
-        <Field label="Category Slugs (comma separated, empty = featured)">
-          <Input value={Array.isArray(c.categorySlugs) ? (c.categorySlugs as string[]).join(",") : String(c.categorySlugs ?? "")}
-            onChange={(e) => setC("categorySlugs", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
-        </Field>
+        <div className="space-y-3">
+          <Field label="Category Slugs (comma separated, empty = all active categories)">
+            <Input value={Array.isArray(c.categorySlugs) ? (c.categorySlugs as string[]).join(",") : String(c.categorySlugs ?? "")}
+              onChange={(e) => setC("categorySlugs", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
+          </Field>
+          <Field label="Layout">
+            <Select value={String(c.layout ?? "carousel")} onChange={(e) => setC("layout", e.target.value)}>
+              <option value="carousel">Circular Carousel (default)</option>
+              <option value="bento">Editorial Bento Grid</option>
+              <option value="grid">Classic Image Grid</option>
+            </Select>
+          </Field>
+          {(c.layout ?? "carousel") === "carousel" && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Desktop circle size (px)"><Input type="number" value={String(c.circleSize ?? 140)} onChange={(e) => setC("circleSize", Number(e.target.value))} /></Field>
+              <Field label="Mobile circle size (px)"><Input type="number" value={String(c.mobileSize ?? 82)} onChange={(e) => setC("mobileSize", Number(e.target.value))} /></Field>
+              <Field label="Spacing (px)"><Input type="number" value={String(c.gap ?? 22)} onChange={(e) => setC("gap", Number(e.target.value))} /></Field>
+              <Field label="Auto-scroll speed"><Input type="number" value={String(c.speed ?? 30)} onChange={(e) => setC("speed", Number(e.target.value))} /></Field>
+              <div className="col-span-2"><Checkbox checked={c.autoScroll === true} onChange={(e) => setC("autoScroll", e.target.checked)} label="Auto-scroll carousel (pauses on hover/touch)" /></div>
+            </div>
+          )}
+        </div>
       )}
       {draft.type === "collection-grid" && (
         <Field label="Collection Slugs (comma separated, empty = all active)">

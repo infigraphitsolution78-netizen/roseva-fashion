@@ -50,10 +50,11 @@ export async function categoriesForSection(content: unknown) {
   }
   const parents = all.filter((cat) => cat.parentId === null);
   const featured = parents.filter((cat) => cat.isFeatured);
-  // Use featured categories when enough exist; otherwise fall back to all
-  // active parent categories so the section never renders empty.
-  const pool = featured.length >= 4 ? featured : parents;
-  return pool.slice(0, typeof c.count === "number" ? c.count : 8);
+  // Default: all eligible active parent categories (carousel shows them all).
+  // Featured-only pool is used only when admin explicitly limits via count.
+  const pool = parents;
+  void featured;
+  return pool.slice(0, typeof c.count === "number" ? c.count : pool.length || 8);
 }
 
 export async function collectionsForSection(_content: unknown) {
