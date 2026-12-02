@@ -48,9 +48,12 @@ export async function categoriesForSection(content: unknown) {
     const wanted = new Set(c.categorySlugs as string[]);
     return all.filter((cat) => wanted.has(cat.slug));
   }
-  return all
-    .filter((cat) => cat.parentId === null && cat.isFeatured)
-    .slice(0, typeof c.count === "number" ? c.count : 8);
+  const parents = all.filter((cat) => cat.parentId === null);
+  const featured = parents.filter((cat) => cat.isFeatured);
+  // Use featured categories when enough exist; otherwise fall back to all
+  // active parent categories so the section never renders empty.
+  const pool = featured.length >= 4 ? featured : parents;
+  return pool.slice(0, typeof c.count === "number" ? c.count : 8);
 }
 
 export async function collectionsForSection(_content: unknown) {

@@ -163,8 +163,8 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
           key={cat.id}
           href={`/category/${cat.slug}`}
           className={cn(
-            "group relative overflow-hidden",
-            large ? "sm:col-span-2 sm:row-span-2" : ""
+            "group relative block overflow-hidden",
+            large ? "h-full aspect-[4/5] sm:aspect-auto" : "aspect-[3/4]"
           )}
         >
           {cat.image ? (
@@ -172,11 +172,11 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
               src={cat.image}
               alt={cat.name}
               fill
-              className={cn("object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]", large ? "aspect-[4/5] sm:aspect-auto sm:h-full" : "aspect-[3/4]")}
+              className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
               sizes={large ? "(max-width:640px) 100vw, 50vw" : "(max-width:640px) 50vw, 25vw"}
             />
           ) : (
-            <div className={cn("flex items-center justify-center bg-gradient-to-br from-secondary/60 to-accent/40", large ? "aspect-[4/5] sm:aspect-auto sm:h-full" : "aspect-[3/4]")}>
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-secondary/60 to-accent/40">
               <span className="px-4 text-center font-heading text-primary">{cat.name}</span>
             </div>
           )}
@@ -211,12 +211,12 @@ export async function SectionRenderer({ section }: { section: SectionData }) {
       return (
         <SectionShell section={section}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
-            {first && <div className="col-span-2 row-span-2 sm:col-span-2 sm:row-span-2">{tile(first, true)}</div>}
-            {second && <div className="hidden sm:block sm:col-span-2 sm:row-span-2">{tile(second, true)}</div>}
+            {first && <div className="col-span-2 row-span-2 aspect-[4/5] sm:aspect-auto sm:h-full">{tile(first, true)}</div>}
+            {second && <div className="hidden aspect-[4/5] sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:block sm:h-full">{tile(second, true)}</div>}
             {rest.map((cat) => (
               <div key={cat.id} className="col-span-1">{tile(cat)}</div>
             ))}
-            {second && <div className="sm:hidden col-span-2">{tile(second)}</div>}
+            {second && <div className="col-span-2 sm:hidden">{tile(second)}</div>}
           </div>
         </SectionShell>
       );
