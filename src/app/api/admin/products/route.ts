@@ -6,10 +6,26 @@ export const GET = adminRoute("products", async (req) => {
   const sp = req.nextUrl.searchParams;
   const q = sp.get("q") ?? "";
   const status = sp.get("status");
+  const stock = sp.get("stock"); // "out" | "low" | "in"
+  const categorySlug = sp.get("category");
   const page = Math.max(1, Number(sp.get("page")) || 1);
   const limit = Math.min(100, Number(sp.get("limit")) || 20);
+
+  // Resolve category slug → id set including subcategories
+  let catIds: string[] | null = null;
+  if (categorySlug) {
+    const cat = await prisma.category.findUnique({ where: { slug: categorySlug }, include: { children: true } });
+    if (!cat) return { products: [], total: 0, page: 1, pages: 1 };
+    catIds = [cat.id, ...cat.children.map((ch) => ch.id)];
+  }
+
   const where: Prisma.ProductWhereInput = {
     ...(status ? { status: status as never } : {}),
+    ...(catIds ? { OR: [{ categoryId: { in: catIds } }, { subcategoryId: { in: catIds } }] } : {}),
+    ...(stock === "out" ? { variants: { every: { stock: { lte: 0 } } } }
+      : stock === "in" ? { variants: { some: { stock: { gt: 0 } } } }
+      : stock === "low" ? { variants: { some: { stock: { gt: 0, lte: 5 } } } }
+      : {}),
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}),
   };
   const [products, total] = await Promise.all([

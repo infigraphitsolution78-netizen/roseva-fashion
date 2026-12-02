@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { api, PageHeader, Button, Modal, Field, Input, Textarea, Select, Checkbox, Badge, Table, Spinner, ConfirmDialog, useToast } from "@/components/admin/ui";
 import { ImageField } from "@/components/admin/image-field";
 
@@ -77,6 +78,7 @@ export default function CategoriesPage() {
         </td>
         <td className="px-4 py-3">
           <div className="flex gap-1">
+            <Link href={`/admin/products/category/${c.slug}`} className="rounded px-2 py-1 text-xs text-[#78364D] hover:bg-primary/5">Products</Link>
             {!c.parentId && <button onClick={() => openNew(c.id)} className="rounded px-2 py-1 text-xs text-primary hover:bg-primary/5">+ Sub</button>}
             <button onClick={() => openEdit(c)} className="rounded px-2 py-1 text-xs text-primary hover:bg-primary/5">Edit</button>
             <button onClick={() => setDelId(c.id)} className="rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50">Del</button>

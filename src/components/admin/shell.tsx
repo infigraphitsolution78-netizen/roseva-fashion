@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -53,11 +54,22 @@ const NAV: { group: string; items: { href: string; label: string; icon: ReactNod
   ]},
 ];
 
+interface CatNode { id: string; name: string; slug: string; parentId: string | null; children: { id: string; name: string; slug: string }[] }
+
 export function AdminShell({ admin, permissions, children }: { admin: { name: string; email: string; role: string }; permissions: string[]; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [categories, setCategories] = useState<CatNode[]>([]);
+  const [catOpen, setCatOpen] = useState<Record<string, boolean>>({});
   const can = (p?: string) => !p || permissions.includes(p) || permissions.includes("*");
+
+  useEffect(() => {
+    fetch("/api/admin/categories", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => { if (d?.success) setCategories(d.data ?? []); })
+      .catch(() => {});
+  }, []);
 
   const logout = async () => {
     await fetch("/api/admin/auth/logout", { method: "POST" });
@@ -80,12 +92,52 @@ export function AdminShell({ admin, permissions, children }: { admin: { name: st
               <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{g.group}</p>
               {items.map((i) => {
                 const active = pathname === i.href || pathname.startsWith(i.href + "/");
-                return (
+                const link = (
                   <Link key={i.href} href={i.href} onClick={() => setOpen(false)}
                     className={cn("mb-0.5 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition", active ? "bg-white/10 font-medium text-white" : "hover:bg-white/5 hover:text-white")}>
                     {i.icon}{i.label}
                   </Link>
                 );
+                // Expandable category list under Products
+                if (i.href === "/admin/products" && categories.length) {
+                  const parents = categories.filter((c) => !c.parentId);
+                  const catPath = "/admin/products/category/";
+                  return (
+                    <div key={i.href}>
+                      {link}
+                      <div className="ml-4 border-l border-white/10 pl-2">
+                        <Link href="/admin/products" onClick={() => setOpen(false)} className="mb-0.5 block rounded-lg px-2.5 py-1.5 text-[12px] text-white/50 hover:text-white">All Products</Link>
+                        {parents.map((c) => {
+                          const href = `${catPath}${c.slug}`;
+                          const cActive = pathname.startsWith(href);
+                          const expanded = catOpen[c.id] ?? cActive;
+                          return (
+                            <div key={c.id}>
+                              <div className="flex items-center">
+                                {c.children.length > 0 && (
+                                  <button onClick={() => setCatOpen((s) => ({ ...s, [c.id]: !expanded }))} className="p-1 text-white/40 hover:text-white" aria-label="Toggle">
+                                    {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                                  </button>
+                                )}
+                                <Link href={href} onClick={() => setOpen(false)}
+                                  className={cn("flex-1 rounded-lg px-1.5 py-1.5 text-[12px] transition", cActive ? "font-medium text-white" : "text-white/60 hover:text-white")}>
+                                  {c.name}
+                                </Link>
+                              </div>
+                              {expanded && c.children.map((ch) => (
+                                <Link key={ch.id} href={`${catPath}${ch.slug}`} onClick={() => setOpen(false)}
+                                  className={cn("block rounded-lg py-1 pl-7 pr-2 text-[11.5px] transition", pathname.startsWith(`${catPath}${ch.slug}`) ? "font-medium text-white" : "text-white/45 hover:text-white")}>
+                                  {ch.name}
+                                </Link>
+                              ))}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }
+                return link;
               })}
             </div>
           );

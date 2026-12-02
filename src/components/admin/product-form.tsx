@@ -20,7 +20,7 @@ interface VariantRow { id?: string; size?: string | null; color?: string | null;
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 
-export function ProductForm({ productId }: { productId?: string }) {
+export function ProductForm({ productId, defaultCategoryId, redirectTo }: { productId?: string; defaultCategoryId?: string; redirectTo?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [loading, setLoading] = useState(!!productId);
@@ -29,7 +29,7 @@ export function ProductForm({ productId }: { productId?: string }) {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [form, setForm] = useState<Record<string, unknown>>({
     name: "", slug: "", sku: "", brand: "ROSÉVA", price: "", mrp: "", costPrice: "",
-    categoryId: "", subcategoryId: "", status: "draft",
+    categoryId: defaultCategoryId ?? "", subcategoryId: "", status: "draft",
     shortDescription: "", description: "",
     fabric: "", material: "", pattern: "", fit: "", neckType: "", sleeveType: "",
     occasion: "", washCare: "", modelDetails: "", weight: "", dimensions: "", hsnCode: "", gstRate: "",
@@ -89,7 +89,7 @@ export function ProductForm({ productId }: { productId?: string }) {
       const url = productId ? `/api/admin/products/${productId}` : "/api/admin/products";
       await api<{ id: string }>(url, { method, json: payload });
       toast(productId ? "Product updated" : "Product created");
-      router.push("/admin/products");
+      router.push(redirectTo ?? "/admin/products");
     } catch (e) { toast(e instanceof Error ? e.message : "Save failed", "error"); }
     finally { setSaving(false); }
   };
@@ -240,7 +240,7 @@ export function ProductForm({ productId }: { productId?: string }) {
       </div>
 
       <div className="flex justify-end gap-3">
-        <Button variant="outline" onClick={() => router.push("/admin/products")}>Cancel</Button>
+        <Button variant="outline" onClick={() => router.push(redirectTo ?? "/admin/products")}>Cancel</Button>
         <Button onClick={save} disabled={saving}>{saving ? "Saving…" : productId ? "Save Changes" : "Create Product"}</Button>
       </div>
     </div>
