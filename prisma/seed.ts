@@ -77,40 +77,15 @@ async function main() {
   console.log(`Admin: ${adminEmail} / ${adminPassword}`);
 
   // ---------- Categories ----------
-  const catDefs: { name: string; slug: string; parent?: string; image?: string; featured?: boolean }[] = [
+  const catDefs = [
     { name: "Kurta Sets", slug: "kurta-sets", image: "/demo/cat-kurta-sets.svg", featured: true },
-    { name: "Kurtis", slug: "kurtis", image: "/demo/cat-kurtis.svg" },
-    { name: "Tops", slug: "tops", image: "/demo/cat-tops.svg" },
-    { name: "Crop Tops", slug: "crop-tops", image: "/demo/cat-crop-tops.svg" },
-    { name: "Jeans", slug: "jeans", image: "/demo/cat-jeans.svg" },
+    { name: "Short Kurti", slug: "short-kurti", image: "/demo/cat-kurtis.svg", featured: true },
+    { name: "Co-ord Sets", slug: "co-ord-sets", image: "/demo/cat-co-ord-sets.svg", featured: true },
     { name: "Dresses", slug: "dresses", image: "/demo/cat-dresses.svg", featured: true },
-    { name: "Co-ord Sets", slug: "co-ord-sets", image: "/demo/cat-co-ord-sets.svg" },
-    { name: "Ethnic Wear", slug: "ethnic-wear", image: "/demo/cat-ethnic-wear.svg", featured: true },
-    { name: "Western Wear", slug: "western-wear", image: "/demo/cat-western-wear.svg", featured: true },
-    { name: "Party Wear", slug: "party-wear", image: "/demo/cat-party-wear.svg" },
-    { name: "Casual Wear", slug: "casual-wear", image: "/demo/cat-casual-wear.svg" },
-    { name: "Office Wear", slug: "office-wear", image: "/demo/cat-office-wear.svg" },
-    { name: "Bottom Wear", slug: "bottom-wear", image: "/demo/cat-bottom-wear.svg" },
-    { name: "Anarkali Sets", slug: "anarkali-sets", image: "/demo/cat-anarkali-sets.svg", featured: true },
-    { name: "Palazzo Sets", slug: "palazzo-sets", image: "/demo/cat-palazzo-sets.svg" },
-    { name: "Shirts", slug: "shirts", image: "/demo/cat-shirts.svg" },
-    { name: "Trousers", slug: "trousers", image: "/demo/cat-trousers.svg" },
-    { name: "Skirts", slug: "skirts", image: "/demo/cat-skirts.svg" },
-    { name: "New Arrivals", slug: "new-arrivals", image: "/demo/cat-new-arrivals.svg" },
-    { name: "Best Sellers", slug: "best-sellers", image: "/demo/cat-best-sellers.svg" },
-    { name: "Sale", slug: "sale", image: "/demo/cat-sale.svg" },
+    { name: "Traditional", slug: "traditional", image: "/demo/cat-ethnic-wear.svg", featured: true },
+    { name: "Sarees", slug: "sarees", image: "/demo/cat-palazzo-sets.svg", featured: true },
   ];
-  const subDefs: { name: string; slug: string; parent: string }[] = [
-    { name: "Straight Kurtis", slug: "straight-kurtis", parent: "kurtis" },
-    { name: "A-Line Kurtis", slug: "a-line-kurtis", parent: "kurtis" },
-    { name: "Maxi Dresses", slug: "maxi-dresses", parent: "dresses" },
-    { name: "Midi Dresses", slug: "midi-dresses", parent: "dresses" },
-    { name: "Gowns", slug: "gowns", parent: "dresses" },
-    { name: "Festive Ethnic", slug: "festive-ethnic", parent: "ethnic-wear" },
-    { name: "Everyday Ethnic", slug: "everyday-ethnic", parent: "ethnic-wear" },
-    { name: "Formal Shirts", slug: "formal-shirts", parent: "shirts" },
-    { name: "Casual Bottoms", slug: "casual-bottoms", parent: "bottom-wear" },
-  ];
+  const subDefs: { name: string; slug: string; parent: string }[] = [];
 
   const catIds = new Map<string, string>();
   for (let i = 0; i < catDefs.length; i++) {
@@ -180,7 +155,7 @@ async function main() {
     colors?: number[]; sizes?: string[]; seed: number;
     fabric?: string; pattern?: string; occasion?: string; fit?: string;
     neck?: string; sleeve?: string; desc?: string;
-    featured?: boolean; trending?: boolean; best?: boolean; isNew?: boolean; onSale?: boolean;
+    featured?: boolean; trending?: boolean; best?: boolean; isNew?: boolean; onSale?: boolean; draft?: boolean;
     collections?: string[]; sub?: string;
   }
 
@@ -223,47 +198,47 @@ async function main() {
     { name: "Nora Tiered Maxi Dress", cat: "dresses", price: 1999, mrp: 3299, seed: 23, sizes: SIZES_DRESS, colors: [2, 5], fabric: "Georgette", pattern: "Printed", occasion: "Vacation", fit: "A-Line", neck: "Round Neck", sleeve: "Flutter Sleeve", isNew: true, sub: "maxi-dresses" },
     { name: "Ivy Wrap Dress", cat: "dresses", price: 1399, mrp: 2199, seed: 24, sizes: SIZES_DRESS, colors: [3, 4], fabric: "Rayon", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "V Neck", sleeve: "3/4 Sleeve" },
     { name: "Luna Satin Gown", cat: "dresses", price: 2999, mrp: 4499, seed: 25, sizes: SIZES_DRESS, colors: [0, 5], fabric: "Satin", pattern: "Zari Work", occasion: "Wedding", fit: "Slim", neck: "Sweetheart", sleeve: "Sleeveless", featured: true, collections: ["party-edit", "festive-ethnic"], sub: "gowns" },
-    { name: "Maya Cotton Top", cat: "tops", price: 599, mrp: 999, seed: 26, sizes: SIZES_BOTTOM, colors: [1, 2], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", neck: "Crew Neck", sleeve: "Short Sleeve", isNew: true },
-    { name: "Tara Ribbed Knit Top", cat: "tops", price: 799, mrp: 1299, seed: 27, sizes: SIZES_BOTTOM, colors: [4, 5], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "V Neck", sleeve: "Long Sleeve" },
-    { name: "Vera Satin Camisole", cat: "tops", price: 899, mrp: 1499, seed: 28, sizes: SIZES_BOTTOM, colors: [1, 3], fabric: "Satin", pattern: "Solid", occasion: "Party", fit: "Slim", neck: "Spaghetti", sleeve: "Sleeveless", trending: true },
-    { name: "Zara Linen Shirt", cat: "shirts", price: 1299, mrp: 1999, seed: 29, sizes: SIZES_BOTTOM, colors: [2, 3], fabric: "Linen", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "Collar", sleeve: "Long Sleeve", collections: ["office-edit"], sub: "formal-shirts" },
-    { name: "Alba Oversized Shirt", cat: "shirts", price: 1099, mrp: 1799, seed: 30, sizes: SIZES_BOTTOM, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Oversized", neck: "Collar", sleeve: "Long Sleeve" },
-    { name: "Bryn Pleated Trousers", cat: "trousers", price: 999, mrp: 1599, seed: 31, sizes: SIZES_BOTTOM, colors: [2, 5], fabric: "Polyester", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "", sleeve: "", collections: ["office-edit"] },
-    { name: "Cleo Wide Leg Jeans", cat: "jeans", price: 1499, mrp: 2499, seed: 32, sizes: SIZES_BOTTOM, colors: [5, 3], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Relaxed", neck: "", sleeve: "", trending: true, onSale: true },
-    { name: "Demi Slim Jeans", cat: "jeans", price: 1299, mrp: 1999, seed: 33, sizes: SIZES_BOTTOM, colors: [5], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "", sleeve: "" },
-    { name: "Esme Flared Jeans", cat: "jeans", price: 1599, mrp: 2599, seed: 34, sizes: SIZES_BOTTOM, colors: [5, 0], fabric: "Denim", pattern: "Embroidered", occasion: "Casual", fit: "A-Line", neck: "", sleeve: "", isNew: true },
-    { name: "Faye Pleated Midi Skirt", cat: "skirts", price: 899, mrp: 1499, seed: 35, sizes: SIZES_DRESS, colors: [4, 1], fabric: "Georgette", pattern: "Pleated", occasion: "Party", fit: "A-Line", neck: "", sleeve: "", collections: ["party-edit"] },
-    { name: "Gia Satin Slip Skirt", cat: "skirts", price: 799, mrp: 1299, seed: 36, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Satin", pattern: "Solid", occasion: "Date Night", fit: "Slim", neck: "", sleeve: "" },
-    { name: "Hana Crop Top", cat: "crop-tops", price: 499, mrp: 899, seed: 37, sizes: SIZES_BOTTOM, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Slim", neck: "Crew Neck", sleeve: "Short Sleeve", isNew: true },
-    { name: "Iris Ribbed Crop Top", cat: "crop-tops", price: 599, mrp: 999, seed: 38, sizes: SIZES_BOTTOM, colors: [5, 3], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "V Neck", sleeve: "Long Sleeve" },
+    { name: "Maya Cotton Top", cat: "tops", price: 599, mrp: 999, seed: 26, sizes: SIZES_BOTTOM, colors: [1, 2], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", neck: "Crew Neck", sleeve: "Short Sleeve", isNew: true , draft: true },
+    { name: "Tara Ribbed Knit Top", cat: "tops", price: 799, mrp: 1299, seed: 27, sizes: SIZES_BOTTOM, colors: [4, 5], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "V Neck", sleeve: "Long Sleeve" , draft: true },
+    { name: "Vera Satin Camisole", cat: "tops", price: 899, mrp: 1499, seed: 28, sizes: SIZES_BOTTOM, colors: [1, 3], fabric: "Satin", pattern: "Solid", occasion: "Party", fit: "Slim", neck: "Spaghetti", sleeve: "Sleeveless", trending: true , draft: true },
+    { name: "Zara Linen Shirt", cat: "shirts", price: 1299, mrp: 1999, seed: 29, sizes: SIZES_BOTTOM, colors: [2, 3], fabric: "Linen", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "Collar", sleeve: "Long Sleeve", collections: ["office-edit"], sub: "formal-shirts" , draft: true },
+    { name: "Alba Oversized Shirt", cat: "shirts", price: 1099, mrp: 1799, seed: 30, sizes: SIZES_BOTTOM, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Oversized", neck: "Collar", sleeve: "Long Sleeve" , draft: true },
+    { name: "Bryn Pleated Trousers", cat: "trousers", price: 999, mrp: 1599, seed: 31, sizes: SIZES_BOTTOM, colors: [2, 5], fabric: "Polyester", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "", sleeve: "", collections: ["office-edit"] , draft: true },
+    { name: "Cleo Wide Leg Jeans", cat: "jeans", price: 1499, mrp: 2499, seed: 32, sizes: SIZES_BOTTOM, colors: [5, 3], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Relaxed", neck: "", sleeve: "", trending: true, onSale: true , draft: true },
+    { name: "Demi Slim Jeans", cat: "jeans", price: 1299, mrp: 1999, seed: 33, sizes: SIZES_BOTTOM, colors: [5], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "", sleeve: "" , draft: true },
+    { name: "Esme Flared Jeans", cat: "jeans", price: 1599, mrp: 2599, seed: 34, sizes: SIZES_BOTTOM, colors: [5, 0], fabric: "Denim", pattern: "Embroidered", occasion: "Casual", fit: "A-Line", neck: "", sleeve: "", isNew: true , draft: true },
+    { name: "Faye Pleated Midi Skirt", cat: "skirts", price: 899, mrp: 1499, seed: 35, sizes: SIZES_DRESS, colors: [4, 1], fabric: "Georgette", pattern: "Pleated", occasion: "Party", fit: "A-Line", neck: "", sleeve: "", collections: ["party-edit"] , draft: true },
+    { name: "Gia Satin Slip Skirt", cat: "skirts", price: 799, mrp: 1299, seed: 36, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Satin", pattern: "Solid", occasion: "Date Night", fit: "Slim", neck: "", sleeve: "" , draft: true },
+    { name: "Hana Crop Top", cat: "crop-tops", price: 499, mrp: 899, seed: 37, sizes: SIZES_BOTTOM, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Slim", neck: "Crew Neck", sleeve: "Short Sleeve", isNew: true , draft: true },
+    { name: "Iris Ribbed Crop Top", cat: "crop-tops", price: 599, mrp: 999, seed: 38, sizes: SIZES_BOTTOM, colors: [5, 3], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "V Neck", sleeve: "Long Sleeve" , draft: true },
     { name: "Jade Co-ord Set", cat: "co-ord-sets", price: 1899, mrp: 2999, seed: 39, sizes: SIZES_DRESS, colors: [2, 3], fabric: "Rayon", pattern: "Printed", occasion: "Vacation", fit: "Regular", neck: "Round Neck", sleeve: "Short Sleeve", featured: true, collections: ["party-edit"] },
     { name: "Kira Co-ord Set", cat: "co-ord-sets", price: 2199, mrp: 3499, seed: 40, sizes: SIZES_DRESS, colors: [0, 4], fabric: "Georgette", pattern: "Floral", occasion: "Party", fit: "Regular", neck: "V Neck", sleeve: "Flutter Sleeve", trending: true },
     { name: "Lena Office Co-ord", cat: "co-ord-sets", price: 2499, mrp: 3999, seed: 41, sizes: SIZES_DRESS, colors: [2, 5], fabric: "Crepe", pattern: "Solid", occasion: "Office", fit: "Regular", neck: "Collar", sleeve: "Long Sleeve", collections: ["office-edit"] },
-    { name: "Mona Palazzo Set", cat: "palazzo-sets", price: 1599, mrp: 2599, seed: 42, sizes: SIZES_DRESS, colors: [3, 4], fabric: "Rayon", pattern: "Printed", occasion: "Festive", fit: "Relaxed", neck: "Round Neck", sleeve: "3/4 Sleeve", collections: ["festive-ethnic"] },
-    { name: "Nyla Anarkali Set", cat: "anarkali-sets", price: 2799, mrp: 4499, seed: 43, sizes: SIZES_DRESS, colors: [0, 1], fabric: "Georgette", pattern: "Zari Work", occasion: "Wedding", fit: "A-Line", neck: "Round Neck", sleeve: "Full Sleeve", featured: true, best: true, collections: ["festive-ethnic"] },
-    { name: "Opal Party Gown", cat: "party-wear", price: 3299, mrp: 5499, seed: 44, sizes: SIZES_DRESS, colors: [0, 5], fabric: "Satin", pattern: "Embroidered", occasion: "Party", fit: "Slim", neck: "Halter", sleeve: "Sleeveless", featured: true, onSale: true },
-    { name: "Pia Casual Kurti", cat: "kurtis", price: 699, mrp: 1199, seed: 45, sizes: SIZES_DRESS, colors: [4, 1], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", neck: "Round Neck", sleeve: "Short Sleeve" },
-    { name: "Quinn Denim Jacket Top", cat: "tops", price: 999, mrp: 1699, seed: 46, sizes: SIZES_BOTTOM, colors: [5], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Regular", neck: "Collar", sleeve: "Long Sleeve" },
-    { name: "Rhea Silk Blend Kurti", cat: "kurtis", price: 1399, mrp: 2199, seed: 47, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Silk Blend", pattern: "Thread Work", occasion: "Festive", fit: "A-Line", neck: "Mandarin", sleeve: "3/4 Sleeve", trending: true, collections: ["festive-ethnic"] },
+    { name: "Mona Palazzo Set", cat: "traditional", price: 1599, mrp: 2599, seed: 42, sizes: SIZES_DRESS, colors: [3, 4], fabric: "Rayon", pattern: "Printed", occasion: "Festive", fit: "Relaxed", neck: "Round Neck", sleeve: "3/4 Sleeve", collections: ["festive-ethnic"] },
+    { name: "Nyla Anarkali Set", cat: "traditional", price: 2799, mrp: 4499, seed: 43, sizes: SIZES_DRESS, colors: [0, 1], fabric: "Georgette", pattern: "Zari Work", occasion: "Wedding", fit: "A-Line", neck: "Round Neck", sleeve: "Full Sleeve", featured: true, best: true, collections: ["festive-ethnic"] },
+    { name: "Opal Party Gown", cat: "party-wear", price: 3299, mrp: 5499, seed: 44, sizes: SIZES_DRESS, colors: [0, 5], fabric: "Satin", pattern: "Embroidered", occasion: "Party", fit: "Slim", neck: "Halter", sleeve: "Sleeveless", featured: true, onSale: true , draft: true },
+    { name: "Pia Casual Kurti", cat: "short-kurti", price: 699, mrp: 1199, seed: 45, sizes: SIZES_DRESS, colors: [4, 1], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", neck: "Round Neck", sleeve: "Short Sleeve" },
+    { name: "Quinn Denim Jacket Top", cat: "tops", price: 999, mrp: 1699, seed: 46, sizes: SIZES_BOTTOM, colors: [5], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Regular", neck: "Collar", sleeve: "Long Sleeve" , draft: true },
+    { name: "Rhea Silk Blend Kurti", cat: "short-kurti", price: 1399, mrp: 2199, seed: 47, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Silk Blend", pattern: "Thread Work", occasion: "Festive", fit: "A-Line", neck: "Mandarin", sleeve: "3/4 Sleeve", trending: true, collections: ["festive-ethnic"] },
     { name: "Sia Handloom Kurta Set", cat: "kurta-sets", price: 1899, mrp: 2999, seed: 48, sizes: SIZES_DRESS, colors: [2, 3], fabric: "Cotton", pattern: "Handloom", occasion: "Festive", fit: "A-Line", neck: "Band Collar", sleeve: "Full Sleeve", isNew: true, collections: ["festive-ethnic"] },
-    { name: "Tia Straight Kurti", cat: "kurtis", price: 599, mrp: 999, seed: 49, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Regular", neck: "Round Neck", sleeve: "Short Sleeve", sub: "straight-kurtis" },
-    { name: "Uma Palazzo Pants", cat: "bottom-wear", price: 899, mrp: 1499, seed: 50, sizes: SIZES_BOTTOM, colors: [3, 5], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Relaxed", neck: "", sleeve: "", collections: ["office-edit"], sub: "casual-bottoms" },
-    { name: "Veda Flared Pants", cat: "bottom-wear", price: 999, mrp: 1599, seed: 51, sizes: SIZES_BOTTOM, colors: [2, 0], fabric: "Crepe", pattern: "Solid", occasion: "Office", fit: "A-Line", neck: "", sleeve: "" },
-    { name: "Wren Mini Skirt", cat: "skirts", price: 699, mrp: 1199, seed: 52, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "", sleeve: "", onSale: true },
-    { name: "Xara Sequin Top", cat: "tops", price: 1199, mrp: 1999, seed: 53, sizes: SIZES_BOTTOM, colors: [0, 5], fabric: "Polyester", pattern: "Sequin", occasion: "Party", fit: "Slim", neck: "Round Neck", sleeve: "Short Sleeve", collections: ["party-edit"], trending: true },
+    { name: "Tia Straight Kurti", cat: "short-kurti", price: 599, mrp: 999, seed: 49, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Regular", neck: "Round Neck", sleeve: "Short Sleeve", sub: "straight-kurtis" },
+    { name: "Uma Palazzo Pants", cat: "bottom-wear", price: 899, mrp: 1499, seed: 50, sizes: SIZES_BOTTOM, colors: [3, 5], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Relaxed", neck: "", sleeve: "", collections: ["office-edit"], sub: "casual-bottoms" , draft: true },
+    { name: "Veda Flared Pants", cat: "bottom-wear", price: 999, mrp: 1599, seed: 51, sizes: SIZES_BOTTOM, colors: [2, 0], fabric: "Crepe", pattern: "Solid", occasion: "Office", fit: "A-Line", neck: "", sleeve: "" , draft: true },
+    { name: "Wren Mini Skirt", cat: "skirts", price: 699, mrp: 1199, seed: 52, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Denim", pattern: "Solid", occasion: "Casual", fit: "Slim", neck: "", sleeve: "", onSale: true , draft: true },
+    { name: "Xara Sequin Top", cat: "tops", price: 1199, mrp: 1999, seed: 53, sizes: SIZES_BOTTOM, colors: [0, 5], fabric: "Polyester", pattern: "Sequin", occasion: "Party", fit: "Slim", neck: "Round Neck", sleeve: "Short Sleeve", collections: ["party-edit"], trending: true , draft: true },
     { name: "Yara Linen Dress", cat: "dresses", price: 1699, mrp: 2699, seed: 54, sizes: SIZES_DRESS, colors: [2, 3], fabric: "Linen", pattern: "Solid", occasion: "Vacation", fit: "Relaxed", neck: "Square Neck", sleeve: "Short Sleeve", isNew: true },
-    { name: "Zella Wrap Top", cat: "tops", price: 749, mrp: 1199, seed: 55, sizes: SIZES_BOTTOM, colors: [4, 1], fabric: "Viscose", pattern: "Solid", occasion: "Brunch", fit: "Regular", neck: "V Neck", sleeve: "3/4 Sleeve" },
+    { name: "Zella Wrap Top", cat: "tops", price: 749, mrp: 1199, seed: 55, sizes: SIZES_BOTTOM, colors: [4, 1], fabric: "Viscose", pattern: "Solid", occasion: "Brunch", fit: "Regular", neck: "V Neck", sleeve: "3/4 Sleeve" , draft: true },
   ];
   productDefs.push(...westernDefs);
 
   // Fill remaining to 42+ with repeats under sale/other categories
   const extra: PDef[] = [
-    { name: "Summer Sale Kurta Set", cat: "sale", price: 499, mrp: 999, seed: 56, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", onSale: true },
-    { name: "Festive Sale Anarkali", cat: "sale", price: 1499, mrp: 2999, seed: 57, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Georgette", pattern: "Zari Work", occasion: "Festive", fit: "A-Line", onSale: true },
-    { name: "Casual Sale Co-ord", cat: "sale", price: 999, mrp: 1899, seed: 58, sizes: SIZES_DRESS, colors: [3, 4], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Regular", onSale: true },
-    { name: "Office Sale Shirt", cat: "sale", price: 799, mrp: 1499, seed: 59, sizes: SIZES_BOTTOM, colors: [2, 5], fabric: "Polyester", pattern: "Solid", occasion: "Office", fit: "Regular", onSale: true },
-    { name: "New Arrival Midi Dress", cat: "new-arrivals", price: 1799, mrp: 2799, seed: 60, sizes: SIZES_DRESS, colors: [1, 3], fabric: "Crepe", pattern: "Floral", occasion: "Brunch", fit: "A-Line", isNew: true, featured: true },
-    { name: "New Arrival Crop Top", cat: "new-arrivals", price: 449, mrp: 799, seed: 61, sizes: SIZES_BOTTOM, colors: [4], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", isNew: true },
+    { name: "Summer Sale Kurta Set", cat: "kurta-sets", price: 499, mrp: 999, seed: 56, sizes: SIZES_DRESS, colors: [1, 4], fabric: "Cotton", pattern: "Printed", occasion: "Casual", fit: "Regular", onSale: true },
+    { name: "Festive Sale Anarkali", cat: "traditional", price: 1499, mrp: 2999, seed: 57, sizes: SIZES_DRESS, colors: [0, 2], fabric: "Georgette", pattern: "Zari Work", occasion: "Festive", fit: "A-Line", onSale: true },
+    { name: "Casual Sale Co-ord", cat: "co-ord-sets", price: 999, mrp: 1899, seed: 58, sizes: SIZES_DRESS, colors: [3, 4], fabric: "Rayon", pattern: "Solid", occasion: "Casual", fit: "Regular", onSale: true },
+    { name: "Office Sale Shirt", cat: "sale", price: 799, mrp: 1499, seed: 59, sizes: SIZES_BOTTOM, colors: [2, 5], fabric: "Polyester", pattern: "Solid", occasion: "Office", fit: "Regular", onSale: true , draft: true },
+    { name: "New Arrival Midi Dress", cat: "dresses", price: 1799, mrp: 2799, seed: 60, sizes: SIZES_DRESS, colors: [1, 3], fabric: "Crepe", pattern: "Floral", occasion: "Brunch", fit: "A-Line", isNew: true, featured: true },
+    { name: "New Arrival Crop Top", cat: "new-arrivals", price: 449, mrp: 799, seed: 61, sizes: SIZES_BOTTOM, colors: [4], fabric: "Cotton", pattern: "Solid", occasion: "Casual", fit: "Slim", isNew: true , draft: true },
   ];
   productDefs.push(...extra);
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B2D4E"/><stop offset="1" stop-color="#3E1B2E"/></linearGradient></defs>
+<rect width="800" height="1000" fill="url(#g)"/>
+<circle cx="640.0" cy="250.0" r="240.0" fill="#fff" opacity=".08"/>
+<circle cx="120.0" cy="800.0" r="176.0" fill="#fff" opacity=".06"/>
+<text x="400.0" y="520.0" font-family="Georgia,serif" font-size="88.0" fill="#fff" text-anchor="middle" letter-spacing="6" opacity=".85">TRADITIONAL</text>
+<text x="400.0" y="620.0" font-family="Arial" font-size="24.0" fill="#fff" text-anchor="middle" letter-spacing="4" opacity=".6">ROSÉVA</text>
+</svg>
