@@ -104,7 +104,7 @@ export function TrackOrderForm() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="clamp-1 block text-xs font-medium text-ink">{it.name}</span>
-                    <span className="text-[11px] text-ink-soft">{[it.color, it.size && `Size ${it.size}`].filter(Boolean).join(" · ")} × {it.quantity}</span>
+                    <span className="text-[11px] text-ink-soft">{[it.color, it.size && (it.size === "One Size" ? "One Size" : `Size ${it.size}`)].filter(Boolean).join(" · ")} × {it.quantity}</span>
                   </span>
                   <span className="text-xs font-semibold text-ink">{formatINR(it.price * it.quantity)}</span>
                 </div>

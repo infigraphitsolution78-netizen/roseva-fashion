@@ -18,7 +18,7 @@ interface Collection { id: string; name: string }
 interface ImageRow { url: string; alt?: string; colorName?: string; isPrimary?: boolean; sortOrder?: number }
 interface VariantRow { id?: string; size?: string | null; color?: string | null; sku?: string | null; price?: number | null; stock?: number; isActive?: boolean; imageUrl?: string | null }
 
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "One Size"];
 
 export function ProductForm({ productId, defaultCategoryId, redirectTo }: { productId?: string; defaultCategoryId?: string; redirectTo?: string }) {
   const router = useRouter();
@@ -65,6 +65,7 @@ export function ProductForm({ productId, defaultCategoryId, redirectTo }: { prod
 
   const parents = categories.filter((c) => !c.parentId);
   const subs = categories.filter((c) => c.parentId === form.categoryId);
+  const isSarees = categories.find((c) => c.id === form.categoryId)?.slug === "sarees";
 
   const parseColors = () => {
     const raw = String(form.colors ?? "").trim();
@@ -112,7 +113,7 @@ export function ProductForm({ productId, defaultCategoryId, redirectTo }: { prod
         {text("sku", "SKU")}
         {text("brand", "Brand")}
         <Field label="Category">
-          <Select value={String(form.categoryId ?? "")} onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value, subcategoryId: "" }))}>
+          <Select value={String(form.categoryId ?? "")} onChange={(e) => { const cid = e.target.value; setForm((f) => ({ ...f, categoryId: cid, subcategoryId: "" })); if (categories.find((c) => c.id === cid)?.slug === "sarees") setVariants((vs) => vs.map((v) => ({ ...v, size: v.size || "One Size" }))); }}>
             <option value="">None</option>
             {parents.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
@@ -185,7 +186,7 @@ export function ProductForm({ productId, defaultCategoryId, redirectTo }: { prod
             <h3 className="font-heading text-lg text-ink">Size / Colour Variants</h3>
             <p className="mt-1 text-xs text-ink-soft">Leave empty for a simple product. Each row = one purchasable variant.</p>
           </div>
-          <Button variant="outline" onClick={() => setVariants([...variants, { size: "", color: "", stock: 0, price: null }])}>+ Add Variant</Button>
+          <Button variant="outline" onClick={() => setVariants([...variants, { size: isSarees ? "One Size" : "", color: "", stock: 0, price: null }])}>+ Add Variant</Button>
         </div>
         {variants.length > 0 && (
           <div className="mt-4 overflow-x-auto">

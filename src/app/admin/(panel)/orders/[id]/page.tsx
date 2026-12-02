@@ -56,7 +56,7 @@ export default function OrderDetailPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-ink">{i.name}</p>
-                    <p className="text-xs text-ink-soft">{[i.color, i.size && `Size ${i.size}`].filter(Boolean).join(" · ")} × {i.quantity}</p>
+                    <p className="text-xs text-ink-soft">{[i.color, i.size && (i.size === "One Size" ? "One Size" : `Size ${i.size}`)].filter(Boolean).join(" · ")} × {i.quantity}</p>
                   </div>
                   <span className="text-sm font-semibold">{formatINR(i.total)}</span>
                 </li>

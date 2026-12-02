@@ -78,7 +78,7 @@ export function BagPage({ shipping, payment, suggested }: { shipping: ShippingIn
                     <Link href={`/product/${item.slug}`} className="clamp-2 text-sm font-medium text-ink hover:text-primary md:text-base">{item.name}</Link>
                     <button onClick={() => removeItem(item.productId, item.variantId, item.size, item.color)} className="text-ink-soft transition hover:text-red-600" aria-label="Remove item"><Trash2 size={16} /></button>
                   </div>
-                  {(item.size || item.color) && <p className="mt-1 text-xs text-ink-soft">{[item.color, item.size && `Size ${item.size}`].filter(Boolean).join(" · ")}</p>}
+                  {(item.size || item.color) && <p className="mt-1 text-xs text-ink-soft">{[item.color, item.size && (item.size === "One Size" ? "One Size" : `Size ${item.size}`)].filter(Boolean).join(" · ")}</p>}
                   {item.mrp > item.price && <p className="mt-0.5 text-xs text-ink-soft line-through">{formatINR(item.mrp)}</p>}
                   <div className="mt-auto flex items-center justify-between pt-3">
                     <div className="flex items-center rounded-[var(--radius-btn)] border border-black/15">

@@ -132,7 +132,7 @@ export function CheckoutForm({ shipping, payment }: { shipping: ShippingInfo; pa
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="clamp-2 block text-xs font-medium text-ink">{i.name}</span>
-                  {(i.size || i.color) && <span className="text-[11px] text-ink-soft">{[i.color, i.size && `Size ${i.size}`].filter(Boolean).join(" · ")}</span>}
+                  {(i.size || i.color) && <span className="text-[11px] text-ink-soft">{[i.color, i.size && (i.size === "One Size" ? "One Size" : `Size ${i.size}`)].filter(Boolean).join(" · ")}</span>}
                 </span>
                 <span className="text-xs font-semibold text-ink">{formatINR(i.price * i.quantity)}</span>
               </li>

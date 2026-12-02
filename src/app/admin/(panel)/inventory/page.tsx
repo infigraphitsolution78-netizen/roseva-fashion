@@ -47,7 +47,7 @@ export default function InventoryPage() {
                   <span className="font-medium text-ink">{r.productName}</span>
                 </div>
               </td>
-              <td className="px-4 py-3 text-ink-soft">{[r.color, r.size && `Size ${r.size}`].filter(Boolean).join(" · ") || "—"}</td>
+              <td className="px-4 py-3 text-ink-soft">{[r.color, r.size && (r.size === "One Size" ? "One Size" : `Size ${r.size}`)].filter(Boolean).join(" · ") || "—"}</td>
               <td className="px-4 py-3 text-xs text-ink-soft">{r.sku ?? r.productSku ?? "—"}</td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">

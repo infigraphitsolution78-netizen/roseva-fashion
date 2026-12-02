@@ -81,7 +81,7 @@ export function CartDrawer() {
                       </div>
                       {(item.size || item.color) && (
                         <p className="mt-0.5 text-xs text-ink-soft">
-                          {[item.color, item.size && `Size ${item.size}`].filter(Boolean).join(" · ")}
+                          {[item.color, item.size && (item.size === "One Size" ? "One Size" : `Size ${item.size}`)].filter(Boolean).join(" · ")}
                         </p>
                       )}
                       <div className="mt-auto flex items-center justify-between pt-2">
