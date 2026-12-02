@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, logActivity, type AdminSession } from "./auth";
 import { ok, fail } from "./api-utils";
+import { revalidateStorefront } from "./revalidate";
 
 // Wrap an admin API handler with auth + permission + error handling.
 // Usage: export const GET = adminRoute("products", async (req, session, ctx) => {...})
@@ -17,6 +18,7 @@ export function adminRoute(
     if (!session) return fail(error ?? "Unauthorized", status);
     try {
       const result = await handler(req, session, ctx);
+      if (req.method !== "GET") revalidateStorefront();
       if (result instanceof NextResponse) return result;
       return ok(result ?? { success: true });
     } catch (e) {

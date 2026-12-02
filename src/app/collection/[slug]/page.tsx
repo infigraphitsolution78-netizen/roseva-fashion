@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { queryProducts, getFacets, buildProductWhere } from "@/lib/catalog";
+import { getFacets, buildProductWhere } from "@/lib/catalog";
+import { cachedProducts } from "@/lib/cached";
 import { parseProductQuery } from "@/lib/api-utils";
 import { toCardData } from "@/lib/storefront-types";
 import { ProductBrowser } from "@/components/storefront/product-browser";
@@ -39,7 +40,7 @@ export default async function CollectionPage({ params, searchParams }: {
   const query = parseProductQuery(new URLSearchParams(merged));
 
   const [result, facets, count, categories] = await Promise.all([
-    queryProducts({ ...query, limit: 24 }),
+    cachedProducts({ ...query, limit: 24 }),
     getFacets(buildProductWhere({ collection: slug })),
     prisma.collectionProduct.count({ where: { collectionId: collection.id } }),
     prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" }, take: 12, select: { name: true, slug: true } }),

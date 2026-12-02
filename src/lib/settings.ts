@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
 import {
   DEFAULT_PAYMENT,
@@ -62,12 +63,20 @@ export async function setSettings(
   }
 }
 
-// Convenience loaders used across the storefront
-export const loadTheme = () => getGroup("theme", DEFAULT_THEME);
-export const loadSite = () => getGroup("site", DEFAULT_SITE);
-export const loadShipping = () => getGroup("shipping", DEFAULT_SHIPPING);
-export const loadPayment = () => getGroup("payment", DEFAULT_PAYMENT);
-export const loadSeo = () => getGroup("seo", DEFAULT_SEO);
+// Convenience loaders used across the storefront.
+// Cached via unstable_cache (tag "settings") and expired by adminRoute
+// mutations through revalidateStorefront().
+const cachedGroupLoader = <T extends Record<string, unknown>>(prefix: string, defaults: T) =>
+  unstable_cache(() => getGroup(prefix, defaults), ["settings", prefix], {
+    tags: ["settings"],
+    revalidate: 300,
+  });
+
+export const loadTheme = () => cachedGroupLoader("theme", DEFAULT_THEME)();
+export const loadSite = () => cachedGroupLoader("site", DEFAULT_SITE)();
+export const loadShipping = () => cachedGroupLoader("shipping", DEFAULT_SHIPPING)();
+export const loadPayment = () => cachedGroupLoader("payment", DEFAULT_PAYMENT)();
+export const loadSeo = () => cachedGroupLoader("seo", DEFAULT_SEO)();
 
 export interface ThemeTokens {
   "--color-primary": string;

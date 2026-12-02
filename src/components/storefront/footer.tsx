@@ -1,20 +1,16 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { loadSite } from "@/lib/settings";
+import { cachedNavItems, cachedPages } from "@/lib/cached";
 
 export async function SiteFooter() {
-  const [site, footerNav, policyPages] = await Promise.all([
+  const [site, allNav, policyPages] = await Promise.all([
     loadSite(),
-    prisma.navigationItem.findMany({
-      where: { location: "footer", isActive: true, parentId: null },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.page.findMany({
-      where: { showInFooter: true, status: "published" },
-      select: { title: true, slug: true },
-      orderBy: { title: "asc" },
-    }),
+    cachedNavItems(),
+    cachedPages({ showInFooter: true, status: "published" }).then((pages) =>
+      pages.map((p) => ({ title: p.title, slug: p.slug }))
+    ),
   ]);
+  const footerNav = allNav.filter((n) => n.location === "footer" && !n.parentId);
 
   const year = new Date().getFullYear();
   const copyright = (site.copyrightText || "© {year} ROSÉVA. All rights reserved.").replace("{year}", String(year));

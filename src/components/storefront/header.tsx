@@ -1,16 +1,14 @@
-import { prisma } from "@/lib/prisma";
 import { loadSite, loadTheme } from "@/lib/settings";
+import { cachedNavItems } from "@/lib/cached";
 import { HeaderClient } from "./header-client";
 
 export async function SiteHeader() {
   const [site, theme, navItems] = await Promise.all([
     loadSite(),
     loadTheme(),
-    prisma.navigationItem.findMany({
-      where: { location: { in: ["header", "mobile"] }, isActive: true },
-      orderBy: { sortOrder: "asc" },
-      include: { children: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } },
-    }),
+    cachedNavItems().then((items) =>
+      items.filter((n) => ["header", "mobile"].includes(n.location))
+    ),
   ]);
 
   const nav = navItems

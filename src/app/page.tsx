@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { SectionRenderer, type SectionData } from "@/components/sections/renderer";
 import { loadSeo } from "@/lib/settings";
@@ -35,8 +36,14 @@ export default async function HomePage() {
   return (
     <>
       {page.sections.map((s) => (
-        <SectionRenderer key={s.id} section={s as SectionData} />
+        <Suspense key={s.id} fallback={<SectionSkeleton />}>
+          <SectionRenderer section={s as SectionData} />
+        </Suspense>
       ))}
     </>
   );
+}
+
+function SectionSkeleton() {
+  return <div className="py-10 md:py-14"><div className="container-x h-40 animate-pulse rounded-xl bg-black/[0.03] md:h-56" /></div>;
 }

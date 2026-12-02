@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { cachedBanners, cachedCategories, cachedCollections, cachedProducts } from "./cached";
 import { queryProducts, type ProductQuery } from "./catalog";
 
 // Resolve a homepage/page section's product source into a ProductQuery
@@ -36,38 +37,28 @@ export async function productsForSection(content: unknown) {
   if ((content as Record<string, unknown> | null)?.source === "priceMax") {
     q.sort = "price-desc";
   }
-  const { products } = await queryProducts(q);
+  const { products } = await cachedProducts(q);
   return products;
 }
 
 export async function categoriesForSection(content: unknown) {
   const c = (content ?? {}) as Record<string, unknown>;
+  const all = await cachedCategories();
   if (Array.isArray(c.categorySlugs) && c.categorySlugs.length) {
-    return prisma.category.findMany({
-      where: { slug: { in: c.categorySlugs as string[] }, isActive: true },
-      orderBy: { sortOrder: "asc" },
-      include: { children: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } },
-    });
+    const wanted = new Set(c.categorySlugs as string[]);
+    return all.filter((cat) => wanted.has(cat.slug));
   }
-  return prisma.category.findMany({
-    where: { isActive: true, parentId: null, isFeatured: true },
-    orderBy: { sortOrder: "asc" },
-    take: typeof c.count === "number" ? c.count : 8,
-    include: { children: { where: { isActive: true }, orderBy: { sortOrder: "asc" } } },
-  });
+  return all
+    .filter((cat) => cat.parentId === null && cat.isFeatured)
+    .slice(0, typeof c.count === "number" ? c.count : 8);
 }
 
 export async function collectionsForSection(_content: unknown) {
-  return prisma.collection.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    take: 8,
-  });
+  const all = await cachedCollections();
+  return all.filter((col) => col.isActive).slice(0, 8);
 }
 
 export async function bannersForSection(position: string) {
-  return prisma.banner.findMany({
-    where: { position, isActive: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const all = await cachedBanners(position);
+  return all;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { queryProducts, getFacets, buildProductWhere } from "@/lib/catalog";
+import { getFacets, buildProductWhere } from "@/lib/catalog";
+import { cachedProducts } from "@/lib/cached";
 import { parseProductQuery } from "@/lib/api-utils";
 import { toCardData } from "@/lib/storefront-types";
 import { ProductBrowser } from "@/components/storefront/product-browser";
@@ -31,7 +32,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const rec = toRecord(await searchParams);
   const query = parseProductQuery(toSearchParams(rec));
   const [result, facets, categories] = await Promise.all([
-    queryProducts({ ...query, limit: 24 }),
+    cachedProducts({ ...query, limit: 24 }),
     getFacets(buildProductWhere(query)),
     prisma.category.findMany({ where: { isActive: true, parentId: null }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }),
   ]);
